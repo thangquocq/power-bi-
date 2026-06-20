@@ -1,0 +1,34 @@
+table Supplier_Performance
+	lineageTag: 3aa99476-a994-44f9-8fe9-5a0621f42b6d
+
+	column Supplier
+		dataType: string
+		lineageTag: 69273f98-5643-4207-97b5-22fbc8f948cb
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'On-time Delivery (%)'
+		dataType: double
+		lineageTag: 50d4e814-b533-44fd-bdd7-f15a15003dcb
+		summarizeBy: sum
+		sourceColumn: On-time Delivery (%)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Supplier_Performance = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Supplier_Performance_Sheet = Source{[Item="Supplier_Performance",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Supplier_Performance_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Supplier", type text}, {"On-time Delivery (%)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

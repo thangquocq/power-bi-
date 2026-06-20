@@ -1,0 +1,52 @@
+table KPIs
+	lineageTag: 25c17cd6-113e-4328-a010-68421e4389ed
+
+	column Metric
+		dataType: string
+		lineageTag: f97f436b-b7b5-4301-9eac-fbeaa05ee575
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: 1cafb497-a996-4953-8e69-c3b17825cd49
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Unit
+		dataType: string
+		lineageTag: 42718689-6b5d-42b7-bac4-f7183c151d29
+		summarizeBy: none
+		sourceColumn: Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Change vs 2023 (%)'
+		dataType: double
+		lineageTag: e7a7f73d-7318-4fbe-82d2-f451923984b8
+		summarizeBy: sum
+		sourceColumn: Change vs 2023 (%)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition KPIs = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    KPIs_Sheet = Source{[Item="KPIs",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(KPIs_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Metric", type text}, {"Value", type number}, {"Unit", type text}, {"Change vs 2023 (%)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

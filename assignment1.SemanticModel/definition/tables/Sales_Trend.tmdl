@@ -1,0 +1,42 @@
+table Sales_Trend
+	lineageTag: f861ff9d-d1a8-4ce2-886e-2eb6bc13d9af
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 13cf2a9c-82cc-41cc-a03e-cf26335df968
+		summarizeBy: none
+		sourceColumn: Month
+
+		variation Variation
+			isDefault
+			relationship: d1c82742-0d33-472e-b3f0-0fe12ff6091c
+			defaultHierarchy: LocalDateTable_4464a25b-a5ee-448f-b957-38c454ff63a2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Sales (USD, Billion)'
+		dataType: double
+		lineageTag: 1a716ee7-2805-4bea-9991-5cf044152a0e
+		summarizeBy: sum
+		sourceColumn: Sales (USD, Billion)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales_Trend = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Sales_Trend_Sheet = Source{[Item="Sales_Trend",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sales_Trend_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Sales (USD, Billion)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

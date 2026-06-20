@@ -1,0 +1,50 @@
+relationship 85bea3f8-a0c8-416d-abcc-8a4eb865c66e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Forecast_Series.Month
+	toColumn: LocalDateTable_23d4a632-4285-4812-b509-9659c27a96ec.Date
+
+relationship fd9b3200-2e3e-4140-ac53-17aead8221b4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: OTD_Trend.Month
+	toColumn: LocalDateTable_d506ca65-561e-496a-a111-150e3678bd47.Date
+
+relationship 4c0b5d68-ef6b-455d-a748-b087900b6034
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Production_Output.Month
+	toColumn: LocalDateTable_80f21c85-801b-4c97-9659-1fa09b1a50ca.Date
+
+relationship 2c863cd5-feab-4a56-a4d3-cbf059babbba
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Purchase_Orders.'Expected Date'
+	toColumn: LocalDateTable_4460cf41-743e-4203-9844-3e605b8b8627.Date
+
+relationship d1c82742-0d33-472e-b3f0-0fe12ff6091c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sales_Trend.Month
+	toColumn: LocalDateTable_4464a25b-a5ee-448f-b957-38c454ff63a2.Date
+
+relationship AutoDetected_6579c593-0d4e-4770-9aa1-2760b47a6396
+	fromColumn: Reorder_Alerts.Warehouse
+	toColumn: Warehouse_Stock.Warehouse
+
+relationship de5e2232-46e3-4e7b-b7bf-3588037959f9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Month.Month
+	toColumn: LocalDateTable_ae081256-235c-4d8e-81f0-09e4614b3a1f.Date
+
+relationship 05113f67-01c0-802e-7af0-0535011d03ab
+	fromColumn: Inventory_Status.Category
+	toColumn: Dim_Category.Category
+
+relationship 3628c5cc-4b75-be24-cbac-35073176421d
+	fromColumn: Sales_by_Category.Category
+	toColumn: Dim_Category.Category
+
+relationship 4fc39172-f235-9177-c568-1e4d9c404678
+	fromColumn: Forecast_Accuracy.Category
+	toColumn: Dim_Category.Category
+
+relationship a9d6cc2f-f975-f8a1-922a-bd2626d1d5b9
+	fromColumn: Demand_vs_Actual.'Product Category'
+	toColumn: Dim_Category.Category
+

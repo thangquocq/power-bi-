@@ -1,0 +1,42 @@
+table OTD_Trend
+	lineageTag: 462311c9-efc6-4e1b-a4a7-c68a5f82d200
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8634dd58-ab4b-434c-af03-038f5ec5cbaa
+		summarizeBy: none
+		sourceColumn: Month
+
+		variation Variation
+			isDefault
+			relationship: fd9b3200-2e3e-4140-ac53-17aead8221b4
+			defaultHierarchy: LocalDateTable_d506ca65-561e-496a-a111-150e3678bd47.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'On-time Delivery (%)'
+		dataType: double
+		lineageTag: ae47b79f-9fca-417b-bdde-5372b18d98c2
+		summarizeBy: sum
+		sourceColumn: On-time Delivery (%)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition OTD_Trend = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    OTD_Trend_Sheet = Source{[Item="OTD_Trend",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(OTD_Trend_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"On-time Delivery (%)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

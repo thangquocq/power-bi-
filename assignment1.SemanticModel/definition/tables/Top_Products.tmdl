@@ -1,0 +1,34 @@
+table Top_Products
+	lineageTag: 0396c70a-1e74-462b-8065-932503fee0ce
+
+	column Product
+		dataType: string
+		lineageTag: 132d6246-316a-4b24-b95f-c029e3a8fedb
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales (USD, Billion)'
+		dataType: double
+		lineageTag: 08845f65-43c5-4055-94bb-69fc09253abf
+		summarizeBy: sum
+		sourceColumn: Sales (USD, Billion)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Top_Products = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Top_Products_Sheet = Source{[Item="Top_Products",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Top_Products_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Product", type text}, {"Sales (USD, Billion)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

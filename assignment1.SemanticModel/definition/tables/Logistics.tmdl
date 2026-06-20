@@ -1,0 +1,52 @@
+table Logistics
+	lineageTag: 0b2e5747-a9bf-4886-a8fb-f2512b68742a
+
+	column Metric
+		dataType: string
+		lineageTag: 7a65ac73-313a-4874-9cd8-087bf4d252bc
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: 1a74834f-fb39-4916-86db-4480807e14ef
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Unit
+		dataType: string
+		lineageTag: 03f78a4e-48ee-4ccc-9fb0-0b8fedce6757
+		summarizeBy: none
+		sourceColumn: Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Change vs 2023 (%)'
+		dataType: double
+		lineageTag: c08e5a38-7cf5-49f9-b565-ce6e7295a086
+		summarizeBy: sum
+		sourceColumn: Change vs 2023 (%)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Logistics = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Logistics_Sheet = Source{[Item="Logistics",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Logistics_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Metric", type text}, {"Value", type number}, {"Unit", type text}, {"Change vs 2023 (%)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,50 @@
+table Forecast_Series
+	lineageTag: 5100f310-1428-4079-a009-c14d48ad3cda
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 526de34a-d21f-4ed6-aad4-4b3f9bbf8f90
+		summarizeBy: none
+		sourceColumn: Month
+
+		variation Variation
+			isDefault
+			relationship: 85bea3f8-a0c8-416d-abcc-8a4eb865c66e
+			defaultHierarchy: LocalDateTable_23d4a632-4285-4812-b509-9659c27a96ec.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Actual Units'
+		dataType: int64
+		formatString: 0
+		lineageTag: 911c9f37-4206-4c66-b103-f15cb13ded6a
+		summarizeBy: sum
+		sourceColumn: Actual Units
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forecast Units'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ea6a809-8171-4ad9-a398-e00dfb724a3b
+		summarizeBy: sum
+		sourceColumn: Forecast Units
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forecast_Series = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Forecast_Series_Sheet = Source{[Item="Forecast_Series",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Forecast_Series_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Actual Units", Int64.Type}, {"Forecast Units", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

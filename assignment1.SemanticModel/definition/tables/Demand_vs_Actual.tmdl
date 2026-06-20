@@ -1,0 +1,42 @@
+table Demand_vs_Actual
+	lineageTag: 0944e6ca-4c5a-48fb-b9ca-299fa91d76bd
+
+	column 'Product Category'
+		dataType: string
+		lineageTag: 47227e85-1a5d-48ab-a67d-b58fef4261b2
+		summarizeBy: none
+		sourceColumn: Product Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forecast Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 50825c5b-3834-457f-a776-ff8ef887f93b
+		summarizeBy: sum
+		sourceColumn: Forecast Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Sales Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6eec8efc-cd84-468b-b6df-019b23150db1
+		summarizeBy: sum
+		sourceColumn: Actual Sales Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Demand_vs_Actual = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Demand_vs_Actual_Sheet = Source{[Item="Demand_vs_Actual",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Demand_vs_Actual_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Product Category", type text}, {"Forecast Quantity", Int64.Type}, {"Actual Sales Quantity", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

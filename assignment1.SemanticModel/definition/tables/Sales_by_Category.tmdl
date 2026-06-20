@@ -1,0 +1,44 @@
+table Sales_by_Category
+	lineageTag: ac364328-5496-4f45-b5e5-3e84f809b915
+
+	column Category
+		dataType: string
+		lineageTag: 16c7a1e4-bac2-484f-a3e9-25e07621f524
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales (USD, Billion)'
+		dataType: double
+		lineageTag: 2a2c97ce-f2e6-493e-8727-12425cfa32ac
+		summarizeBy: sum
+		sourceColumn: Sales (USD, Billion)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Share (%)'
+		dataType: double
+		lineageTag: 28ef1578-8647-488d-bb52-957181449597
+		summarizeBy: sum
+		sourceColumn: Share (%)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales_by_Category = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Sales_by_Category_Sheet = Source{[Item="Sales_by_Category",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sales_by_Category_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category", type text}, {"Sales (USD, Billion)", type number}, {"Share (%)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

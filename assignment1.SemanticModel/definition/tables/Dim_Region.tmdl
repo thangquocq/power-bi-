@@ -1,0 +1,24 @@
+table Dim_Region
+	lineageTag: 2053a784-61b4-4c94-a17c-d685aac5fe86
+
+	column Region
+		lineageTag: 996cb0c6-f51a-4794-9ee8-6a8b25c46917
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Sales_by_Region[Region]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Region = calculated
+		mode: import
+		source =
+				
+				DISTINCT(
+				    UNION(
+				        VALUES(Sales_by_Region[Region]),
+				        VALUES(Warehouse_Stock[Region])
+				    )
+				)
+
+	annotation PBI_Id = 308209856bfb4aff8f36b8ba601aad24
+

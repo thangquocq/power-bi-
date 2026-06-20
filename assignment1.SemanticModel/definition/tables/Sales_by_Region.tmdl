@@ -1,0 +1,34 @@
+table Sales_by_Region
+	lineageTag: c70428ab-fc60-497f-9c0c-68c2091f03a9
+
+	column Region
+		dataType: string
+		lineageTag: 9689cf69-28a3-4017-ad2b-9d36565b200a
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales (USD, Billion)'
+		dataType: double
+		lineageTag: 5e2a9d1b-ebfd-4956-810b-81e21510ffb9
+		summarizeBy: sum
+		sourceColumn: Sales (USD, Billion)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales_by_Region = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Sales_by_Region_Sheet = Source{[Item="Sales_by_Region",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sales_by_Region_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Region", type text}, {"Sales (USD, Billion)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

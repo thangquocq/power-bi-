@@ -1,0 +1,51 @@
+table Supplier_Directory
+	lineageTag: 2fca830c-d8bf-4fbe-a52e-9234004f5bc9
+
+	column Supplier
+		dataType: string
+		lineageTag: a9175fc6-e867-4e3f-8167-1c1dd9853f69
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 4838f922-8883-445a-80f7-3d81d6a5bf0d
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Time (days)'
+		dataType: int64
+		formatString: 0
+		lineageTag: aec95f41-1141-4197-9c00-655b22bdd051
+		summarizeBy: sum
+		sourceColumn: Lead Time (days)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Rating (/5)'
+		dataType: double
+		lineageTag: adc1a561-2fab-4d81-ae06-8b1499d385d8
+		summarizeBy: sum
+		sourceColumn: Rating (/5)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Supplier_Directory = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Supplier_Directory_Sheet = Source{[Item="Supplier_Directory",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Supplier_Directory_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Supplier", type text}, {"Country", type text}, {"Lead Time (days)", Int64.Type}, {"Rating (/5)", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

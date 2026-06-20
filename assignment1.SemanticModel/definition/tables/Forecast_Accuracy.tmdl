@@ -1,0 +1,33 @@
+table Forecast_Accuracy
+	lineageTag: f222af9c-8c9f-47f9-b893-4f551080ba64
+
+	column Category
+		dataType: string
+		lineageTag: fab3ed24-dc41-4930-aabd-3610cc941d94
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forecast Accuracy (%)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 25d34264-3a46-4a77-bd7b-d6f208e9c636
+		summarizeBy: sum
+		sourceColumn: Forecast Accuracy (%)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forecast_Accuracy = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Forecast_Accuracy_Sheet = Source{[Item="Forecast_Accuracy",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Forecast_Accuracy_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category", type text}, {"Forecast Accuracy (%)", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

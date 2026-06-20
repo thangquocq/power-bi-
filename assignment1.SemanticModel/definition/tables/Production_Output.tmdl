@@ -1,0 +1,50 @@
+table Production_Output
+	lineageTag: 1eab320f-9c46-4a9b-acbc-873b7fe2402f
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5a67a35c-6700-4885-8fd1-a835e0f64985
+		summarizeBy: none
+		sourceColumn: Month
+
+		variation Variation
+			isDefault
+			relationship: 4c0b5d68-ef6b-455d-a748-b087900b6034
+			defaultHierarchy: LocalDateTable_80f21c85-801b-4c97-9659-1fa09b1a50ca.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Planned Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 68d8fc58-fa95-446b-aa91-4eea2729a5e9
+		summarizeBy: sum
+		sourceColumn: Planned Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Output'
+		dataType: int64
+		formatString: 0
+		lineageTag: 002ec7cc-cf33-4e74-8b45-b1c219285897
+		summarizeBy: sum
+		sourceColumn: Actual Output
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Production_Output = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Production_Output_Sheet = Source{[Item="Production_Output",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Production_Output_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Planned Quantity", Int64.Type}, {"Actual Output", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

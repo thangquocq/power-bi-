@@ -1,0 +1,48 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Demand_vs_Actual","Capacity_by_Line","Forecast_Accuracy","Forecast_Series","Inventory_Status","KPIs","Logistics","OTD_Trend","Production_Output","Purchase_Orders","Reorder_Alerts","Sales_by_Category","Sales_by_Region","Shipments_by_Mode","Sales_Trend","Spend_by_Supplier","Supplier_Directory","Supplier_Performance","Top_Products","Warehouse_Stock","Dim_Category"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","DevMode"]
+
+ref table Demand_vs_Actual
+ref table Capacity_by_Line
+ref table Forecast_Accuracy
+ref table Forecast_Series
+ref table DateTableTemplate_37282fcc-2a74-46ae-9af2-df6fbf8cf183
+ref table LocalDateTable_23d4a632-4285-4812-b509-9659c27a96ec
+ref table Inventory_Status
+ref table KPIs
+ref table Logistics
+ref table OTD_Trend
+ref table LocalDateTable_d506ca65-561e-496a-a111-150e3678bd47
+ref table Production_Output
+ref table LocalDateTable_80f21c85-801b-4c97-9659-1fa09b1a50ca
+ref table Purchase_Orders
+ref table LocalDateTable_4460cf41-743e-4203-9844-3e605b8b8627
+ref table Reorder_Alerts
+ref table Sales_by_Category
+ref table Sales_by_Region
+ref table Shipments_by_Mode
+ref table Sales_Trend
+ref table LocalDateTable_4464a25b-a5ee-448f-b957-38c454ff63a2
+ref table Spend_by_Supplier
+ref table Supplier_Directory
+ref table Supplier_Performance
+ref table Top_Products
+ref table Warehouse_Stock
+ref table Dim_Region
+ref table Dim_Supplier
+ref table Dim_Month
+ref table LocalDateTable_ae081256-235c-4d8e-81f0-09e4614b3a1f
+ref table Dim_Category
+
+ref cultureInfo en-US
+

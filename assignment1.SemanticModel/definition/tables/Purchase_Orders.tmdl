@@ -1,0 +1,73 @@
+table Purchase_Orders
+	lineageTag: 09385d80-738f-4fdd-a25d-e234fe040cb7
+
+	column 'PO ID'
+		dataType: string
+		lineageTag: ad4eac88-9bf8-4bbe-8303-5d08162533ca
+		summarizeBy: none
+		sourceColumn: PO ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: 297b2d76-97ed-4c59-a2fc-fd6d1c277654
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column Supplier
+		dataType: string
+		lineageTag: 73fb6bc3-ce89-4afe-8623-f9dafc6cec08
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Qty'
+		dataType: int64
+		formatString: 0
+		lineageTag: de85faa3-8c88-42a7-9bca-ad9252f781ab
+		summarizeBy: sum
+		sourceColumn: Order Qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: ee3d8409-d207-4815-83c2-4c0dbd1daa35
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Expected Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ab05a36e-7252-4451-a14d-39ff91fc1f16
+		summarizeBy: none
+		sourceColumn: Expected Date
+
+		variation Variation
+			isDefault
+			relationship: 2c863cd5-feab-4a56-a4d3-cbf059babbba
+			defaultHierarchy: LocalDateTable_4460cf41-743e-4203-9844-3e605b8b8627.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Purchase_Orders = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Purchase_Orders_Sheet = Source{[Item="Purchase_Orders",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Purchase_Orders_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PO ID", type text}, {"Product", type text}, {"Supplier", type text}, {"Order Qty", Int64.Type}, {"Status", type text}, {"Expected Date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

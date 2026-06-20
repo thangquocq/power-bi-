@@ -1,0 +1,17 @@
+table Dim_Supplier
+	lineageTag: 580cd282-0108-417a-b2b5-37cc0f5f223f
+
+	column Supplier
+		lineageTag: c47014e9-4497-4720-a361-ad27d9981958
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Supplier_Performance[Supplier]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Supplier = calculated
+		mode: import
+		source = DISTINCT(UNION(VALUES(Supplier_Performance[Supplier]), VALUES(Spend_by_Supplier[Supplier]), VALUES(Supplier_Directory[Supplier])))
+
+	annotation PBI_Id = 7fa474b4c73f434ca382b42c8dd1ccf1
+

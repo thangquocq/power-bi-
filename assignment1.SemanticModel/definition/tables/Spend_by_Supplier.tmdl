@@ -1,0 +1,33 @@
+table Spend_by_Supplier
+	lineageTag: 9c85dd5b-77ec-4d7f-8a3b-a975dc82a79d
+
+	column Supplier
+		dataType: string
+		lineageTag: e7d3ca0d-0cb8-447c-b109-16aab3e9605c
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Spend (USD, Million)'
+		dataType: int64
+		formatString: 0
+		lineageTag: a7d4fbf2-9318-4c68-be47-79390c3ea2ae
+		summarizeBy: sum
+		sourceColumn: Spend (USD, Million)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Spend_by_Supplier = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Spend_by_Supplier_Sheet = Source{[Item="Spend_by_Supplier",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Spend_by_Supplier_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Supplier", type text}, {"Spend (USD, Million)", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

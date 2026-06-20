@@ -1,0 +1,23 @@
+table Dim_Month
+	lineageTag: d62dbc92-e46a-403b-a20c-99a1af4f1160
+
+	column Month
+		formatString: General Date
+		lineageTag: 406d4b63-44fe-44b5-88b4-0c13951d84cb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Sales_Trend[Month]
+
+		variation Variation
+			isDefault
+			relationship: de5e2232-46e3-4e7b-b7bf-3588037959f9
+			defaultHierarchy: LocalDateTable_ae081256-235c-4d8e-81f0-09e4614b3a1f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Month = calculated
+		mode: import
+		source = DISTINCT(UNION(VALUES(Sales_Trend[Month]), VALUES(Production_Output[Month]), VALUES(Forecast_Series[Month]), VALUES(OTD_Trend[Month])))
+
+	annotation PBI_Id = 16a43727596046fb84fcfb314dca80df
+

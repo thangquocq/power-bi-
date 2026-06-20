@@ -1,0 +1,22 @@
+table Dim_Category
+	lineageTag: ab01dd92-c18e-4a76-b1b9-84d15263a8cf
+
+	column Category
+		dataType: string
+		lineageTag: 3dbfc0b4-4328-46c4-8143-a25c98488968
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Category = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WUgjOTSwqKcjIz0stVorVAQqEpOaklmUWZ+bnQQQ88nNTFRwLCnIyE/OSYYp8EgtK8gsgnJDEpByYeHhqYhGC61+SkVoEZMYCAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Category = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Category", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

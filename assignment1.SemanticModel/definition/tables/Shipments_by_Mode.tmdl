@@ -1,0 +1,33 @@
+table Shipments_by_Mode
+	lineageTag: 5d6c1bf7-ebf5-44ea-a598-1ab25d7c6622
+
+	column Mode
+		dataType: string
+		lineageTag: 79a59a23-3ac1-4c8f-b1af-b76b91196c56
+		summarizeBy: none
+		sourceColumn: Mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Share (%)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2cff1129-63af-4c92-bf01-7dd26aee47f1
+		summarizeBy: sum
+		sourceColumn: Share (%)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Shipments_by_Mode = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Shipments_by_Mode_Sheet = Source{[Item="Shipments_by_Mode",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Shipments_by_Mode_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Mode", type text}, {"Share (%)", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

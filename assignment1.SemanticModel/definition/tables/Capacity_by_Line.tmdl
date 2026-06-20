@@ -1,0 +1,38 @@
+table Capacity_by_Line
+	lineageTag: 03b33107-84bc-4456-93b4-418386bc2938
+
+	measure 'Achievement %' = DIVIDE(SUM(Production_Output[Actual Output]), SUM(Production_Output[Planned Quantity]))
+		lineageTag: d64b9426-be82-4a8a-9caf-74327b747b9d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Production Line'
+		dataType: string
+		lineageTag: 4f4f57ac-b93f-48aa-9f1c-c5bc29e96eab
+		summarizeBy: none
+		sourceColumn: Production Line
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Utilization (%)'
+		dataType: int64
+		formatString: 0
+		lineageTag: b08a2001-16c0-47b9-9d47-3c93b8b437a0
+		summarizeBy: sum
+		sourceColumn: Utilization (%)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Capacity_by_Line = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\thang\Downloads\samsung-scm-data.xlsx"), null, true),
+				    Capacity_by_Line_Sheet = Source{[Item="Capacity_by_Line",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Capacity_by_Line_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Production Line", type text}, {"Utilization (%)", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
